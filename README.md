@@ -31,11 +31,13 @@ Perceive → Tribunal → Decide (Qwen) → Risk → Execute → Reflect → Jou
 
 ## Features
 
-- **Multi-view desk** — Command desk, Tribunal, Agent, Portfolio, Journal, Autopilot, Settings
+- **Cinematic landing** — one-screen thesis + CTA at `/`
+- **Multi-view desk** — Command desk, Tribunal, Agent, Portfolio, Journal, Autopilot, Settings, Help
 - **Live data** — Bitget prices & funding, Exa news, DexScreener on-chain, Qwen (`qwen3.6-plus`)
 - **Paper ledger** — $1,000 start equity, equity curve, win rate, exportable trade log
 - **Autopilot** — optional loop with interval control
 - **Seeded history** — empty hosts hydrate from committed paper cycles so demos never look blank
+- **Design system** — dark-first zinc surfaces, amber accent, Bayer dither texture (see `brand.md`)
 
 ---
 
@@ -86,6 +88,7 @@ Regime (trend / range / volatile) reweights channels. Split juries cut size or f
 
 | Route | Purpose |
 | --- | --- |
+| `/` | Landing — thesis, flow, open desk |
 | `/desk` | Command center — decision, wallet, tribunal snapshot |
 | `/tribunal` | Four-channel jury, weights, scores |
 | `/agent` | Plan, reasoning, reflection, memory |

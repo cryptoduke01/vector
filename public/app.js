@@ -1992,7 +1992,7 @@ els.settingsForm.addEventListener("submit", async (e) => {
 
 if (els.journalExportLink) {
   els.journalExportLink.href = "/api/export";
-  els.journalExportLink.textContent = "Download log";
+  els.journalExportLink.textContent = "Export JSON";
 }
 
 els.journalRefreshBtn?.addEventListener("click", async () => {
