@@ -794,7 +794,9 @@ function ditherPattern(color, density = 2, scale = 2) {
 }
 
 function destroyCharts() {
-  for (const key of Object.keys(charts)) {
+  // Card-level charts (walletSpark, decisionConf) manage their own lifecycle
+  // via destroyCardChart — destroying them here blanks freshly-rendered cards.
+  for (const key of ["equity", "activity", "signals"]) {
     if (charts[key]) {
       charts[key].destroy();
       charts[key] = null;
