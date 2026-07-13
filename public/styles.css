@@ -2013,6 +2013,118 @@ body:not(.has-cycles) .desk-empty { display: block; }
 /* ============================================================
    HELP VIEW
    ============================================================ */
+/* Shareable metadata card (judges / social) */
+.meta-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  margin-bottom: 4px;
+}
+.meta-card-visual {
+  position: relative;
+  padding: 28px 24px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  background: linear-gradient(145deg, var(--card-inner) 0%, var(--bg) 100%);
+  border-right: 1px solid var(--border);
+}
+.meta-card-dither {
+  position: absolute;
+  inset: 0;
+  background-image: var(--dither-accent);
+  background-size: 4px 4px;
+  opacity: 0.35;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 55%, #000 100%);
+  pointer-events: none;
+}
+.meta-card-mark {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 8px;
+}
+.meta-card-kicker {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.meta-card-headline {
+  position: relative;
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  max-width: 18ch;
+}
+.meta-card-body {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.meta-card-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  font-size: 0.88rem;
+}
+.meta-card-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.meta-card-link {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+  word-break: break-all;
+  border-bottom: 1px solid transparent;
+}
+.meta-card-link:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent-dim);
+}
+.meta-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.meta-copy-status {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--green);
+  min-height: 1em;
+}
+@media (max-width: 860px) {
+  .meta-card { grid-template-columns: 1fr; }
+  .meta-card-visual {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    min-height: 180px;
+  }
+}
+
 .help-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

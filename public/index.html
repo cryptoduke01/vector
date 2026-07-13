@@ -5,12 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vector — Four signals vote before the model trades</title>
     <meta name="description" content="Vector — Signal Tribunal trading agent for Bitget. Four channels vote before Qwen decides. Dry-run paper wallet, real market data." />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="author" content="Vector · Bitget AI Hackathon S1" />
+    <meta name="keywords" content="Vector, Bitget, trading agent, Signal Tribunal, Qwen, paper trading, AI agent" />
+    <link rel="canonical" href="https://vector-demo-qzdb.onrender.com/" />
+
+    <!-- Open Graph / link preview card -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Vector" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://vector-demo-qzdb.onrender.com/" />
+    <meta property="og:title" content="Vector — Four signals vote before the model trades" />
+    <meta property="og:description" content="Autonomous Bitget trading agent. Signal Tribunal (technical, funding, news, on-chain) votes before Qwen. Dry-run paper ledger. Built for Bitget AI Hackathon S1." />
+    <meta property="og:image" content="https://vector-demo-qzdb.onrender.com/assets/og-card.svg" />
+    <meta property="og:image:type" content="image/svg+xml" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Vector — Signal Tribunal trading agent for Bitget" />
+
+    <!-- Twitter / X card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Vector — Four signals vote before the model trades" />
+    <meta name="twitter:description" content="Four channels vote before Qwen. Paper PnL, full audit trail, dry-run only. Bitget AI Hackathon S1 Trading Agent." />
+    <meta name="twitter:image" content="https://vector-demo-qzdb.onrender.com/assets/og-card.svg" />
+    <meta name="twitter:image:alt" content="Vector — Signal Tribunal trading agent for Bitget" />
+
     <link id="favicon" rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/favicon.svg" />
     <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
     <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.min.css" />
     <link rel="stylesheet" href="/styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Vector",
+        "url": "https://vector-demo-qzdb.onrender.com/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web",
+        "description": "Autonomous Bitget trading agent with a four-channel Signal Tribunal before Qwen decides. Dry-run paper wallet.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "creator": { "@type": "Person", "name": "cryptoduke01", "url": "https://github.com/cryptoduke01" }
+      }
+    </script>
   </head>
   <body>
     <!-- Cycle progress overlay -->
@@ -716,6 +754,47 @@
                 <p class="view-sub">Built for Bitget AI Hackathon S1 · Trading Agent track.</p>
               </div>
             </div>
+
+            <!-- Shareable metadata card for judges / social -->
+            <article class="meta-card" id="metaCard" aria-label="Vector demo link card">
+              <div class="meta-card-visual" aria-hidden="true">
+                <div class="meta-card-dither"></div>
+                <div class="meta-card-mark brand-logo"></div>
+                <div class="meta-card-kicker">Bitget AI Hackathon S1 · Trading Agent</div>
+                <h3 class="meta-card-headline">Four signals vote before the model trades.</h3>
+              </div>
+              <div class="meta-card-body">
+                <div class="meta-card-row">
+                  <span class="meta-card-label">Product</span>
+                  <strong>Vector</strong>
+                </div>
+                <div class="meta-card-row">
+                  <span class="meta-card-label">Demo</span>
+                  <a class="meta-card-link" href="https://vector-demo-qzdb.onrender.com/" target="_blank" rel="noopener">vector-demo-qzdb.onrender.com</a>
+                </div>
+                <div class="meta-card-row">
+                  <span class="meta-card-label">Help</span>
+                  <a class="meta-card-link" id="metaHelpLink" href="https://vector-demo-qzdb.onrender.com/help">vector-demo-qzdb.onrender.com/help</a>
+                </div>
+                <div class="meta-card-row">
+                  <span class="meta-card-label">GitHub</span>
+                  <a class="meta-card-link" href="https://github.com/cryptoduke01/vector" target="_blank" rel="noopener">github.com/cryptoduke01/vector</a>
+                </div>
+                <div class="meta-card-row">
+                  <span class="meta-card-label">Paper log</span>
+                  <a class="meta-card-link" href="https://github.com/cryptoduke01/vector/blob/main/submissions/paper-trading-log.json" target="_blank" rel="noopener">submissions/paper-trading-log.json</a>
+                </div>
+                <div class="meta-card-row">
+                  <span class="meta-card-label">Mode</span>
+                  <span class="badge badge-dry">Dry run · paper only</span>
+                </div>
+                <div class="meta-card-actions">
+                  <button type="button" class="btn btn-primary btn-sm" id="copyHelpLinkBtn">Copy help link</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="copyDemoLinkBtn">Copy demo link</button>
+                  <span id="metaCopyStatus" class="meta-copy-status" role="status" aria-live="polite"></span>
+                </div>
+              </div>
+            </article>
 
             <div class="help-grid">
               <div class="card">

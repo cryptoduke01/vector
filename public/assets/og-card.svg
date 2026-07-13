@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Vector — Signal Tribunal trading agent">
+  <defs>
+    <pattern id="dither" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#0a0a0c"/>
+      <rect width="1" height="1" fill="#f0a63c" opacity="0.35"/>
+      <rect x="4" y="4" width="1" height="1" fill="#f0a63c" opacity="0.25"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#121217"/>
+      <stop offset="100%" stop-color="#0a0a0c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#fade)"/>
+  <rect width="1200" height="630" fill="url(#dither)" opacity="0.55"/>
+  <rect x="48" y="48" width="1104" height="534" rx="18" fill="none" stroke="#1e1e26" stroke-width="1"/>
+  <!-- mark -->
+  <g transform="translate(96 120)" fill="#f4f4f5">
+    <path d="M48 55.7l-3.18 3.18-11-11v19.64h-4.5V47.88l-11 11-3.18-3.18L32 39.1 15.56 22.66l3.18-3.18 11 11V10.9h4.5v19.58l11-11 3.18 3.18L32 39.1z"/>
+  </g>
+  <text x="96" y="240" fill="#83838f" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="600" letter-spacing="0.12em">BITGET AI HACKATHON S1 · TRADING AGENT</text>
+  <text x="96" y="320" fill="#f4f4f5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="56" font-weight="600">Four signals vote</text>
+  <text x="96" y="388" fill="#f4f4f5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="56" font-weight="600">before the model trades.</text>
+  <text x="96" y="460" fill="#b0b0ba" font-family="ui-sans-serif, system-ui, sans-serif" font-size="24" font-weight="500">Vector · Signal Tribunal · Qwen · paper dry-run</text>
+  <rect x="96" y="500" width="140" height="36" rx="8" fill="#f0a63c"/>
+  <text x="166" y="524" text-anchor="middle" fill="#191006" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Open desk</text>
+</svg>

@@ -303,6 +303,24 @@ function navigate(view, options = {}) {
 
   closeSidebar();
 
+  // Keep share metadata current (esp. /help link card previews)
+  try {
+    const absolute = `https://vector-demo-qzdb.onrender.com${meta.path === "/" ? "/" : meta.path}`;
+    document.querySelector('meta[property="og:url"]')?.setAttribute("content", absolute);
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", absolute);
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) {
+      ogTitle.setAttribute(
+        "content",
+        next === "help"
+          ? "Vector Help — four signals vote before the model trades"
+          : `Vector · ${meta.title}`
+      );
+    }
+  } catch {
+    // non-critical
+  }
+
   // Charts in hidden views need a resize pass when revealed
   requestAnimationFrame(() => {
     try {
@@ -2009,5 +2027,26 @@ els.themeBtn.addEventListener("click", toggleTheme);
 els.menuBtn.addEventListener("click", openSidebar);
 els.speakTranscriptBtn?.addEventListener("click", speakTranscript);
 els.sidebarBackdrop.addEventListener("click", closeSidebar);
+
+const DEMO_URL = "https://vector-demo-qzdb.onrender.com/";
+const HELP_URL = "https://vector-demo-qzdb.onrender.com/help";
+
+async function copyText(text, label) {
+  const status = document.getElementById("metaCopyStatus");
+  try {
+    await navigator.clipboard.writeText(text);
+    if (status) {
+      status.textContent = `${label} copied`;
+      setTimeout(() => {
+        if (status.textContent === `${label} copied`) status.textContent = "";
+      }, 2200);
+    }
+  } catch {
+    if (status) status.textContent = "Copy failed — select the link manually";
+  }
+}
+
+document.getElementById("copyHelpLinkBtn")?.addEventListener("click", () => copyText(HELP_URL, "Help link"));
+document.getElementById("copyDemoLinkBtn")?.addEventListener("click", () => copyText(DEMO_URL, "Demo link"));
 
 init();
