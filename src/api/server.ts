@@ -25,6 +25,7 @@ import {
 } from "../config/settings.js";
 import { getPaperPortfolio } from "../portfolio/paper.js";
 import { getLatestCycle, readJournal } from "../storage/journal.js";
+import { seedRuntimeDataIfEmpty } from "../storage/seed.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, "../../public");
@@ -34,7 +35,14 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+let seedInfo: { seeded: boolean; journalCycles: number; reason: string } = {
+  seeded: false,
+  journalCycles: 0,
+  reason: "not_run",
+};
+
 async function boot() {
+  seedInfo = await seedRuntimeDataIfEmpty();
   await initSettings();
   await initAutopilot();
 }
@@ -108,6 +116,7 @@ app.get("/api/meta", async (_req, res) => {
       "Uses hackathon Qwen endpoint for decisions",
       "Sim and paper trading allowed per official rules",
     ],
+    seed: seedInfo,
   });
 });
 
@@ -353,14 +362,33 @@ app.post("/api/cycle", async (_req, res) => {
 
 app.use(express.static(publicDir));
 
-app.get("/", (_req, res) => {
-  res.sendFile(path.join(publicDir, "index.html"));
-});
+// SPA shell: multi-view routes all serve the same app; client hash/history handles views.
+const spaPaths = [
+  "/",
+  "/desk",
+  "/tribunal",
+  "/agent",
+  "/portfolio",
+  "/journal",
+  "/autopilot",
+  "/settings",
+  "/help",
+];
+for (const spaPath of spaPaths) {
+  app.get(spaPath, (_req, res) => {
+    res.sendFile(path.join(publicDir, "index.html"));
+  });
+}
 
 boot()
   .then(() => {
     app.listen(env.PORT, () => {
       console.log(`Vector demo API listening on http://localhost:${env.PORT}`);
+      if (seedInfo.seeded) {
+        console.log(
+          `Seeded paper history: ${seedInfo.journalCycles} cycles (${seedInfo.reason})`
+        );
+      }
     });
   })
   .catch((error) => {

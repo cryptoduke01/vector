@@ -50,9 +50,6 @@ const els = {
   overlayStep: document.getElementById("overlayStep"),
   overlayHint: document.getElementById("overlayHint"),
   progressFill: document.getElementById("progressFill"),
-  welcomeModal: document.getElementById("welcomeModal"),
-  startBtn: document.getElementById("startBtn"),
-  skipWelcome: document.getElementById("skipWelcome"),
   autopilotBadge: document.getElementById("autopilotBadge"),
   autopilotPhase: document.getElementById("autopilotPhase"),
   autopilotCycles: document.getElementById("autopilotCycles"),
@@ -215,19 +212,6 @@ function clearError() {
   els.error.classList.remove("visible");
 }
 
-function showWelcome() {
-  if (!els.welcomeModal) return;
-  els.welcomeModal.hidden = true;
-  els.welcomeModal.classList.remove("open");
-}
-
-function closeWelcome() {
-  if (!els.welcomeModal) return;
-  els.welcomeModal.classList.remove("open");
-  els.welcomeModal.hidden = true;
-  localStorage.setItem(STORAGE_KEY, "1");
-}
-
 function showFirstLoadHint() {
   if (!els.firstLoadHint) return;
   if (localStorage.getItem(STORAGE_KEY)) {
@@ -255,6 +239,95 @@ function dismissFirstLoadHint() {
 function scrollTo(id) {
   closeSidebar();
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+const VIEWS = {
+  landing: { title: "Four signals vote before the model trades", path: "/" },
+  desk: { title: "Command desk", path: "/desk" },
+  tribunal: { title: "Tribunal", path: "/tribunal" },
+  agent: { title: "Agent", path: "/agent" },
+  portfolio: { title: "Portfolio", path: "/portfolio" },
+  journal: { title: "Journal", path: "/journal" },
+  autopilot: { title: "Autopilot", path: "/autopilot" },
+  settings: { title: "Settings", path: "/settings" },
+  help: { title: "Help", path: "/help" },
+};
+
+let currentView = "desk";
+
+function normalizeView(name) {
+  if (name && VIEWS[name]) return name;
+  return "desk";
+}
+
+function viewFromLocation() {
+  const hash = window.location.hash.replace(/^#\/?/, "").split("?")[0];
+  if (hash && VIEWS[hash]) return hash;
+  const path = window.location.pathname.replace(/^\//, "").split("/")[0];
+  if (path && VIEWS[path]) return path;
+  if (!path) return "landing";
+  return "desk";
+}
+
+function navigate(view, options = {}) {
+  const next = normalizeView(view);
+  currentView = next;
+  const meta = VIEWS[next];
+  const isLanding = next === "landing";
+
+  document.body.classList.toggle("is-landing", isLanding);
+
+  document.querySelectorAll(".view").forEach((el) => {
+    const active = el.dataset.view === next;
+    el.classList.toggle("is-active", active);
+    if (active) el.removeAttribute("hidden");
+    else el.setAttribute("hidden", "");
+  });
+
+  document.querySelectorAll("[data-nav]").forEach((el) => {
+    el.classList.toggle("active", el.getAttribute("data-nav") === next);
+  });
+
+  const pageTitle = document.getElementById("topbarPage");
+  if (pageTitle && !isLanding) pageTitle.textContent = meta.title;
+  document.title = isLanding ? `Vector — ${meta.title}` : `Vector · ${meta.title}`;
+
+  if (!options.replace && !options.silent) {
+    const url = meta.path;
+    if (window.location.pathname !== url || window.location.hash) {
+      history.pushState({ view: next }, "", url);
+    }
+  } else if (options.replace) {
+    history.replaceState({ view: next }, "", meta.path);
+  }
+
+  closeSidebar();
+
+  // Charts in hidden views need a resize pass when revealed
+  requestAnimationFrame(() => {
+    try {
+      charts.equity?.resize();
+      charts.activity?.resize();
+      charts.signals?.resize();
+    } catch {
+      // charts may not exist yet
+    }
+  });
+}
+
+function bindNavigation() {
+  document.querySelectorAll("[data-nav]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      const view = el.getAttribute("data-nav");
+      if (!view || !VIEWS[view]) return;
+      if (el.tagName === "A") e.preventDefault();
+      navigate(view);
+    });
+  });
+
+  window.addEventListener("popstate", () => {
+    navigate(viewFromLocation(), { silent: true });
+  });
 }
 
 function getTheme() {
@@ -700,6 +773,26 @@ function chartTheme() {
   };
 }
 
+// Bayer-style dither fill (see brand.md — dither is the signature texture)
+const ditherCache = new Map();
+function ditherPattern(color, density = 2, scale = 2) {
+  const key = `${color}|${density}|${scale}`;
+  if (ditherCache.has(key)) return ditherCache.get(key);
+  const tile = document.createElement("canvas");
+  const px = 4 * scale;
+  tile.width = px;
+  tile.height = px;
+  const ctx = tile.getContext("2d");
+  ctx.fillStyle = color;
+  const bayerDots = [[0, 0], [2, 2], [2, 0], [0, 2], [1, 1], [3, 3], [3, 1], [1, 3]];
+  for (const [x, y] of bayerDots.slice(0, Math.max(1, Math.min(density, bayerDots.length)))) {
+    ctx.fillRect(x * scale, y * scale, scale, scale);
+  }
+  const pattern = ctx.createPattern(tile, "repeat");
+  ditherCache.set(key, pattern);
+  return pattern;
+}
+
 function destroyCharts() {
   for (const key of Object.keys(charts)) {
     if (charts[key]) {
@@ -740,11 +833,11 @@ function renderWalletSparkline(portfolio) {
         {
           data: values,
           borderColor: up ? c.green : c.red,
-          backgroundColor: up ? "rgba(34, 197, 94, 0.15)" : "rgba(239, 68, 68, 0.12)",
+          backgroundColor: ditherPattern(up ? c.green : c.red, 2),
           fill: true,
           tension: 0.35,
           pointRadius: 0,
-          borderWidth: 2,
+          borderWidth: 1.5,
         },
       ],
     },
@@ -780,7 +873,7 @@ function renderDecisionConfidence(decision) {
       datasets: [
         {
           data: [pct, 100 - pct],
-          backgroundColor: [color, "rgba(148, 163, 184, 0.15)"],
+          backgroundColor: [color, c.grid],
           borderWidth: 0,
           hoverOffset: 0,
         },
@@ -798,12 +891,12 @@ function renderDecisionConfidence(decision) {
         afterDraw(chart) {
           const { ctx, chartArea } = chart;
           ctx.save();
-          ctx.font = '800 1.1rem "Geist", "Manrope", sans-serif';
+          ctx.font = '600 1.05rem "Geist Mono", monospace';
           ctx.fillStyle = cssVar("--text");
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(`${pct}%`, (chartArea.left + chartArea.right) / 2, (chartArea.top + chartArea.bottom) / 2 - 4);
-          ctx.font = '600 0.65rem "Geist", "Manrope", sans-serif';
+          ctx.font = '500 0.6rem "Switzer", sans-serif';
           ctx.fillStyle = cssVar("--text-muted");
           ctx.fillText("confidence", (chartArea.left + chartArea.right) / 2, (chartArea.top + chartArea.bottom) / 2 + 12);
           ctx.restore();
@@ -874,6 +967,7 @@ function positionLadderHtml(position, marketPrice) {
 }
 
 function baseChartOptions(c) {
+  const tickFont = { family: '"Geist Mono", monospace', size: 10 };
   return {
     responsive: true,
     maintainAspectRatio: false,
@@ -881,11 +975,13 @@ function baseChartOptions(c) {
     scales: {
       x: {
         grid: { color: c.grid },
-        ticks: { color: c.text, font: { family: '"Geist", "Manrope", sans-serif', weight: "600" } },
+        border: { color: c.grid },
+        ticks: { color: c.text, font: tickFont, maxRotation: 0 },
       },
       y: {
         grid: { color: c.grid },
-        ticks: { color: c.text, font: { family: '"Geist", "Manrope", sans-serif', weight: "600" } },
+        border: { color: c.grid },
+        ticks: { color: c.text, font: tickFont },
       },
     },
   };
@@ -896,7 +992,7 @@ function renderCharts(portfolio, cycles, latest) {
 
   destroyCharts();
   const c = chartTheme();
-  Chart.defaults.font.family = '"Geist", "Manrope", system-ui, sans-serif';
+  Chart.defaults.font.family = '"Switzer", system-ui, sans-serif';
   Chart.defaults.color = c.text;
 
   const equityData = portfolio?.equityCurve?.length
@@ -916,11 +1012,12 @@ function renderCharts(portfolio, cycles, latest) {
             label: "Equity",
             data: equityData.map((p) => p.equity),
             borderColor: c.accent,
-            backgroundColor: "rgba(245, 158, 11, 0.12)",
+            backgroundColor: ditherPattern(c.accent, 2),
             fill: true,
-            tension: 0.4,
-            pointRadius: equityData.length > 14 ? 0 : 4,
-            borderWidth: 2.5,
+            tension: 0.35,
+            pointRadius: equityData.length > 14 ? 0 : 3,
+            pointBackgroundColor: c.accent,
+            borderWidth: 1.5,
           },
         ],
       },
@@ -949,12 +1046,21 @@ function renderCharts(portfolio, cycles, latest) {
             backgroundColor: recent.length
               ? recent.map((cy) => {
                   const a = (cy.riskVerdict?.adjustedDecision ?? cy.rawDecision).action;
-                  if (a === "long") return c.green;
-                  if (a === "short") return c.red;
-                  return c.purple;
+                  if (a === "long") return ditherPattern(c.green, 4);
+                  if (a === "short") return ditherPattern(c.red, 4);
+                  return ditherPattern(c.text, 4);
                 })
               : [c.grid],
-            borderRadius: 8,
+            borderColor: recent.length
+              ? recent.map((cy) => {
+                  const a = (cy.riskVerdict?.adjustedDecision ?? cy.rawDecision).action;
+                  if (a === "long") return c.green;
+                  if (a === "short") return c.red;
+                  return c.text;
+                })
+              : [c.grid],
+            borderWidth: 1,
+            borderRadius: 3,
             borderSkipped: false,
           },
         ],
@@ -981,12 +1087,20 @@ function renderCharts(portfolio, cycles, latest) {
             data: scores,
             backgroundColor: channels.length
               ? channels.map((ch) => {
+                  if (ch.vote === "bullish") return ditherPattern(c.green, 4);
+                  if (ch.vote === "bearish") return ditherPattern(c.red, 4);
+                  return ditherPattern(c.text, 4);
+                })
+              : [c.grid, c.grid, c.grid, c.grid],
+            borderColor: channels.length
+              ? channels.map((ch) => {
                   if (ch.vote === "bullish") return c.green;
                   if (ch.vote === "bearish") return c.red;
-                  return c.cyan;
+                  return c.text;
                 })
-              : [c.cyan, c.cyan, c.cyan, c.cyan],
-            borderRadius: 10,
+              : [c.grid, c.grid, c.grid, c.grid],
+            borderWidth: 1,
+            borderRadius: 3,
             borderSkipped: false,
           },
         ],
@@ -999,11 +1113,13 @@ function renderCharts(portfolio, cycles, latest) {
             min: -1,
             max: 1,
             grid: { color: c.grid },
-            ticks: { color: c.text, font: { weight: "700" } },
+            border: { color: c.grid },
+            ticks: { color: c.text, font: { family: '"Geist Mono", monospace', size: 10 } },
           },
           y: {
             grid: { display: false },
-            ticks: { color: c.text, font: { weight: "800", size: 13 } },
+            border: { display: false },
+            ticks: { color: c.text, font: { family: '"Switzer", sans-serif', weight: "500", size: 12 } },
           },
         },
       },
@@ -1228,7 +1344,11 @@ function renderVerdictBar(latest, portfolio, symbol) {
   els.verdictBarEquity.textContent = `$${equity.toFixed(2)} (${pnlPct >= 0 ? "+" : ""}${pnlPct.toFixed(2)}%)`;
   els.verdictBarEquity.className = pnlPct >= 0 ? "pnl-pos" : "pnl-neg";
 
-  els.verdictBarCycles.textContent = String(portfolio?.totalTrades ?? 0);
+  const cycleCount =
+    lastChartData.cycles?.length ??
+    portfolio?.totalTrades ??
+    0;
+  els.verdictBarCycles.textContent = String(cycleCount);
   els.verdictBarWinRate.textContent = portfolio?.totalTrades
     ? `${(portfolio.winRate * 100).toFixed(0)}%`
     : "—";
@@ -1340,6 +1460,7 @@ function renderHeroSources() {
 }
 
 function renderLatest(latest, portfolio, maxNotionalUsdt = 100, journalCycles = [], options = {}) {
+  document.body.classList.toggle("has-cycles", Boolean(latest));
   if (!latest) {
     renderSignalsCard(null);
     renderDecisionCard(
@@ -1418,7 +1539,7 @@ function renderAutopilot(autopilot) {
   els.autopilotStopBtn.disabled = !running;
   els.runBtn.disabled = running;
   els.saveSettingsBtn.disabled = running;
-  els.settingsForm.querySelectorAll("input").forEach((input) => {
+  els.settingsForm.querySelectorAll("input, select").forEach((input) => {
     input.disabled = running;
   });
 
@@ -1606,16 +1727,16 @@ async function refresh(options = {}) {
   els.modeBadge.textContent = status.dryRun ? "Dry run" : "Live";
   els.modeBadge.className = `badge ${status.dryRun ? "badge-dry" : "badge-live"}`;
 
-  renderAutopilot(status.autopilot);
-  renderLatest(status.latest, status.portfolio, status.maxNotionalUsdt ?? 100, journal.cycles ?? [], options);
-  renderJournal(journal.cycles ?? []);
-
   lastChartData = {
     portfolio: status.portfolio,
     cycles: journal.cycles ?? [],
     latest: status.latest,
     maxNotionalUsdt: status.maxNotionalUsdt ?? 100,
   };
+
+  renderAutopilot(status.autopilot);
+  renderLatest(status.latest, status.portfolio, status.maxNotionalUsdt ?? 100, journal.cycles ?? [], options);
+  renderJournal(journal.cycles ?? []);
   renderCharts(lastChartData.portfolio, lastChartData.cycles, lastChartData.latest);
   void loadPerformance();
 }
@@ -1719,6 +1840,8 @@ function renderPerformance(perf) {
 
 async function init() {
   setTheme(getTheme());
+  bindNavigation();
+  navigate(viewFromLocation(), { replace: true, silent: true });
   showFirstLoadHint();
   renderPipeline();
   renderEmptyDashboard();
@@ -1755,14 +1878,14 @@ async function init() {
 
 async function maybeAutoRunFirstCycle() {
   try {
+    // Only auto-run when the desk has zero history (no seed, no prior cycles).
+    // Seeded demos and returning judges should never wait on a surprise 50s cycle.
+    if (currentView === "landing") return;
     const status = await fetchJson("/api/status");
     if (status.autopilot?.running) return;
     if (sessionStorage.getItem("vector_autorun")) return;
-    if (lastChartData.latest) {
-      const last = new Date(lastChartData.latest.completedAt).getTime();
-      const ageMs = Date.now() - last;
-      if (ageMs < 30 * 60 * 1000) return;
-    }
+    if (status.latest || lastChartData.latest) return;
+    if ((lastChartData.cycles?.length ?? 0) > 0) return;
     sessionStorage.setItem("vector_autorun", "1");
     await triggerCycle();
   } catch {
@@ -1805,6 +1928,7 @@ els.profileSelect?.addEventListener("change", async () => {
 });
 
 els.runBtn.addEventListener("click", () => triggerCycle());
+document.getElementById("deskRunBtn")?.addEventListener("click", () => triggerCycle());
 els.dismissHint?.addEventListener("click", dismissFirstLoadHint);
 
 els.autopilotStartBtn.addEventListener("click", async () => {
@@ -1869,16 +1993,6 @@ if (els.journalExportLink) {
   els.journalExportLink.textContent = "Download log";
 }
 
-els.startBtn.addEventListener("click", closeWelcome);
-els.skipWelcome.addEventListener("click", closeWelcome);
-els.helpBtn.addEventListener("click", () => {
-  localStorage.removeItem(STORAGE_KEY);
-  showWelcome();
-});
-els.navSignals.addEventListener("click", () => scrollTo("cardSignals"));
-els.navAutopilot.addEventListener("click", () => scrollTo("autopilotSection"));
-els.navAgent.addEventListener("click", () => scrollTo("agentPanel"));
-els.navJournal.addEventListener("click", () => scrollTo("journalCard"));
 els.journalRefreshBtn?.addEventListener("click", async () => {
   clearError();
   try {
@@ -1889,7 +2003,6 @@ els.journalRefreshBtn?.addEventListener("click", async () => {
     showError(err.message || "Could not refresh cycle log");
   }
 });
-els.navSettings.addEventListener("click", () => scrollTo("settingsSection"));
 els.themeBtn.addEventListener("click", toggleTheme);
 els.menuBtn.addEventListener("click", openSidebar);
 els.speakTranscriptBtn?.addEventListener("click", speakTranscript);

@@ -3,101 +3,173 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vector</title>
+    <title>Vector — Four signals vote before the model trades</title>
+    <meta name="description" content="Vector — Signal Tribunal trading agent for Bitget. Four channels vote before Qwen decides. Dry-run paper wallet, real market data." />
     <link id="favicon" rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-sans/style.min.css" />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.min.css" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <div id="welcomeModal" class="modal-backdrop" hidden>
-      <div class="modal">
-        <div class="brand-logo-modal" aria-hidden="true"></div>
-        <h2>Welcome to Vector</h2>
-        <p class="modal-lead">
-          Autonomous trading agent for the Bitget Hackathon. One button runs the full loop: live data, signal votes, Qwen decision, audit log.
-        </p>
-        <div class="modal-block">
-          <h3>Live data</h3>
-          <p>Bitget prices, Exa news, DexScreener on-chain, Qwen reasoning. Real API calls every cycle.</p>
-        </div>
-        <div class="modal-block">
-          <h3>Simulated only</h3>
-          <ul>
-            <li>Paper wallet ($1,000 start)</li>
-            <li>Orders skipped in dry run</li>
-          </ul>
-        </div>
-        <div class="modal-actions">
-          <button id="skipWelcome" class="btn btn-ghost" type="button">Skip</button>
-          <button id="startBtn" class="btn btn-primary" type="button">Open dashboard</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="overlay" class="overlay">
+    <!-- Cycle progress overlay -->
+    <div id="overlay" class="overlay" role="status" aria-live="polite">
       <div class="overlay-panel">
-        <div class="spinner"></div>
+        <div class="overlay-head">
+          <span class="overlay-pulse" aria-hidden="true"></span>
+          <span class="overlay-kicker">Cycle in progress</span>
+          <span class="overlay-mode">Dry run</span>
+        </div>
         <div id="overlayStep" class="overlay-title">Starting cycle</div>
         <div id="overlayHint" class="overlay-sub">Connecting to Bitget</div>
         <div class="progress-track">
           <div id="progressFill" class="progress-fill"></div>
         </div>
+        <div class="overlay-steps" aria-hidden="true">
+          <span>Memory</span><span>Perceive</span><span>Tribunal</span><span>Plan</span><span>Act</span><span>Journal</span>
+        </div>
+        <p class="overlay-note">A full cycle takes ~30–50s while Qwen reconciles the tribunal.</p>
       </div>
     </div>
 
     <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-    <div class="app-shell">
-      <aside id="sidebar" class="sidebar">
-        <div class="sidebar-brand">
-          <div class="brand-logo" aria-hidden="true"></div>
-          <div class="sidebar-brand-text">
-            <strong>Vector</strong>
-            <span>Trading Agent</span>
+    <!-- ============ LANDING ============ -->
+    <div class="landing" id="landing">
+      <header class="landing-nav">
+        <a class="landing-brand" href="/" data-nav="landing">
+          <span class="brand-logo" aria-hidden="true"></span>
+          <span class="landing-brand-name">Vector</span>
+        </a>
+        <nav class="landing-nav-links" aria-label="Landing">
+          <a class="landing-link" href="/journal" data-nav="journal">Paper log</a>
+          <a class="landing-link" href="https://github.com/cryptoduke01" target="_blank" rel="noopener">GitHub</a>
+          <button class="btn btn-primary" type="button" data-nav="desk">Open desk</button>
+        </nav>
+      </header>
+
+      <main class="landing-hero">
+        <div class="landing-hero-inner">
+          <p class="landing-eyebrow">
+            <span class="landing-eyebrow-dot" aria-hidden="true"></span>
+            Bitget AI Hackathon S1 · Trading agent
+          </p>
+          <h1 class="landing-title">Four signals vote<br />before the model trades.</h1>
+          <p class="landing-sub">
+            Vector convenes a Signal Tribunal — technical, funding, news, and on-chain —
+            before Qwen sees a single prompt. Split juries cut size. Weak alignment forces a hold.
+            Every decision lands in an auditable paper ledger.
+          </p>
+          <div class="landing-actions">
+            <button class="btn btn-primary btn-lg" type="button" data-nav="desk">Launch dashboard</button>
+            <a class="btn btn-ghost btn-lg" href="/journal" data-nav="journal">View paper log</a>
+          </div>
+
+          <div class="landing-flow" aria-label="How a cycle works">
+            <div class="landing-flow-step">
+              <span class="landing-flow-num">01</span>
+              <strong>Jury votes</strong>
+              <span>4 independent channels score −1…+1</span>
+            </div>
+            <span class="landing-flow-join" aria-hidden="true"></span>
+            <div class="landing-flow-step">
+              <span class="landing-flow-num">02</span>
+              <strong>Consensus</strong>
+              <span>Regime-weighted, conflict flagged</span>
+            </div>
+            <span class="landing-flow-join" aria-hidden="true"></span>
+            <div class="landing-flow-step">
+              <span class="landing-flow-num">03</span>
+              <strong>Qwen reconciles</strong>
+              <span>Long · short · hold · close</span>
+            </div>
+            <span class="landing-flow-join" aria-hidden="true"></span>
+            <div class="landing-flow-step">
+              <span class="landing-flow-num">04</span>
+              <strong>Risk guards</strong>
+              <span>Caps, stop-loss, conflict halves size</span>
+            </div>
+            <span class="landing-flow-join" aria-hidden="true"></span>
+            <div class="landing-flow-step">
+              <span class="landing-flow-num">05</span>
+              <strong>Paper ledger</strong>
+              <span>Simulated fills, full audit trail</span>
+            </div>
           </div>
         </div>
+        <div class="landing-dither" aria-hidden="true"></div>
+      </main>
 
-        <nav class="sidebar-nav">
-          <div class="nav-group-label">Main</div>
-          <button class="nav-item active" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-            Dashboard
+      <section class="landing-trust" aria-label="Data sources">
+        <span class="landing-trust-label">Runs on</span>
+        <div class="landing-trust-items">
+          <span class="trust-item"><span class="trust-dot dot-live" aria-hidden="true"></span>Live Bitget market data</span>
+          <span class="trust-item"><span class="trust-dot dot-live" aria-hidden="true"></span>Exa news search</span>
+          <span class="trust-item"><span class="trust-dot dot-live" aria-hidden="true"></span>DexScreener on-chain</span>
+          <span class="trust-item"><span class="trust-dot dot-ai" aria-hidden="true"></span>qwen3.6-plus reasoning</span>
+          <span class="trust-item"><span class="trust-dot dot-sim" aria-hidden="true"></span>Dry-run only · $1,000 paper wallet</span>
+        </div>
+      </section>
+
+      <footer class="landing-footer">
+        <span>Vector · Bitget AI Hackathon S1 · Trading Agent track</span>
+        <span class="landing-footer-note">Simulated wallet. Not financial advice.</span>
+      </footer>
+    </div>
+
+    <!-- ============ APP SHELL ============ -->
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar">
+        <a class="sidebar-brand" href="/" data-nav="landing" aria-label="Vector home">
+          <span class="brand-logo" aria-hidden="true"></span>
+          <span class="sidebar-brand-text">
+            <strong>Vector</strong>
+            <span>Trading agent</span>
+          </span>
+        </a>
+
+        <nav class="sidebar-nav" aria-label="Primary">
+          <div class="nav-group-label">Desk</div>
+          <button class="nav-item active" type="button" data-nav="desk" id="navDesk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Command desk
           </button>
-          <button class="nav-item" type="button" id="navSignals">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-            Signals
+          <button class="nav-item" type="button" data-nav="tribunal" id="navSignals">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            Tribunal
             <span class="nav-badge">4</span>
           </button>
-          <button class="nav-item" type="button" id="navAutopilot">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            Autopilot
-          </button>
-          <button class="nav-item" type="button" id="navAgent">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/></svg>
+          <button class="nav-item" type="button" data-nav="agent" id="navAgent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21"/></svg>
             Agent
           </button>
-          <button class="nav-item" type="button" id="navJournal">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <button class="nav-item" type="button" data-nav="portfolio" id="navPortfolio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+            Portfolio
+          </button>
+          <button class="nav-item" type="button" data-nav="journal" id="navJournal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
             Journal
           </button>
 
-          <div class="nav-group-label">System</div>
-          <button class="nav-item" type="button" id="navSettings">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <div class="nav-group-label">Operations</div>
+          <button class="nav-item" type="button" data-nav="autopilot" id="navAutopilot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            Autopilot
+          </button>
+          <button class="nav-item" type="button" data-nav="settings" id="navSettings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/></svg>
             Settings
           </button>
-          <button class="nav-item" type="button" id="helpBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            Help
+          <button class="nav-item" type="button" data-nav="help" id="helpBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            System
           </button>
         </nav>
 
         <div class="sidebar-footer">
-          <div class="avatar">BH</div>
+          <span class="sidebar-footer-dot" aria-hidden="true"></span>
           <div>
             <strong>Bitget Hackathon</strong>
             <span>Trading Agent track</span>
@@ -109,38 +181,36 @@
         <header class="topbar">
           <div class="topbar-left">
             <button id="menuBtn" class="menu-btn" type="button" aria-label="Open menu">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
             </button>
-            <a class="topbar-brand" href="/" aria-label="Vector home">
-              <div class="topbar-logo" aria-hidden="true"></div>
-              <div class="topbar-brand-text">
-                <strong>Vector</strong>
-                <span>Trading Agent</span>
-              </div>
+            <a class="topbar-brand" href="/" data-nav="landing" aria-label="Vector home">
+              <span class="brand-logo brand-logo-sm" aria-hidden="true"></span>
             </a>
             <span class="topbar-sep" aria-hidden="true"></span>
-            <h1 class="topbar-page">Dashboard</h1>
+            <h1 class="topbar-page" id="topbarPage">Command desk</h1>
           </div>
           <div class="topbar-right">
+            <span id="conflictBadge" class="badge badge-conflict" style="display:none">Split jury</span>
+            <span id="modeBadge" class="badge badge-dry">Dry run</span>
             <button id="themeBtn" class="btn btn-ghost btn-icon" type="button" aria-label="Toggle theme">
-              <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
             </button>
-            <div class="toolbar-actions">
-              <span id="modeBadge" class="badge badge-dry">Dry run</span>
-              <span id="conflictBadge" class="badge badge-off" style="display:none">Split</span>
-              <button id="runBtn" class="btn btn-primary btn-run" type="button">Run cycle</button>
-            </div>
+            <button id="runBtn" class="btn btn-primary btn-run" type="button">
+              <span class="btn-run-dot" aria-hidden="true"></span>
+              Run cycle
+            </button>
           </div>
         </header>
 
+        <!-- Global status strip -->
         <div id="verdictBar" class="verdict-bar" data-action="hold">
           <div class="verdict-bar-main">
             <div class="verdict-bar-action">
-              <span class="verdict-bar-dot"></span>
+              <span class="verdict-bar-dot" aria-hidden="true"></span>
               <strong id="verdictBarAction">HOLD</strong>
               <span class="verdict-bar-symbol" id="verdictBarSymbol">BTCUSDT</span>
             </div>
-            <div class="verdict-bar-conf">
+            <div class="verdict-bar-stat">
               <span class="verdict-bar-label">Confidence</span>
               <strong id="verdictBarConf">—</strong>
             </div>
@@ -157,7 +227,7 @@
               <strong id="verdictBarWinRate">—</strong>
             </div>
             <div class="verdict-bar-stat">
-              <span class="verdict-bar-label">Last cycle</span>
+              <span class="verdict-bar-label">Last run</span>
               <strong id="verdictBarLast">—</strong>
             </div>
           </div>
@@ -167,345 +237,536 @@
         <div class="content">
           <div id="firstLoadHint" class="first-load-hint" hidden>
             <div class="hint-inner">
-              <span class="hint-pulse"></span>
+              <span class="hint-pulse" aria-hidden="true"></span>
               <div class="hint-body">
                 <strong>What you're seeing</strong>
                 <span>Real Bitget prices · Exa news · DexScreener on-chain · Qwen reasoning. Paper wallet, dry-run only. A cycle runs ~30–50s.</span>
               </div>
-              <button id="dismissHint" class="btn btn-ghost btn-sm" type="button" aria-label="Dismiss">Got it</button>
+              <button id="dismissHint" class="btn btn-ghost btn-sm" type="button">Got it</button>
             </div>
           </div>
 
-          <div id="livePrice" class="ticker">
-            <span class="dot"></span>
-            <span>Waiting for first cycle...</span>
-          </div>
+          <div id="error" class="error-banner" role="alert"></div>
 
-          <div id="error" class="error-banner"></div>
+          <!-- VIEW: Command desk -->
+          <section class="view is-active" data-view="desk" id="view-desk" aria-label="Command desk">
+            <div id="deskEmpty" class="desk-empty">
+              <div class="desk-empty-inner">
+                <p class="desk-empty-kicker">Desk armed · no cycles yet</p>
+                <h2 class="desk-empty-title">The tribunal is seated.</h2>
+                <p class="desk-empty-sub">
+                  $1,000 paper wallet funded. Four channels standing by on live Bitget data.
+                  Run the first cycle to watch the jury vote, Qwen reconcile, and the ledger open.
+                </p>
+                <div class="desk-empty-actions">
+                  <button class="btn btn-primary btn-lg" type="button" id="deskRunBtn">Run first cycle</button>
+                  <span class="desk-empty-note">~30–50s · dry run · simulated orders</span>
+                </div>
+              </div>
+              <div class="desk-empty-dither" aria-hidden="true"></div>
+            </div>
 
-          <section id="tribunalHero" class="tribunal-hero" aria-label="Signal tribunal flow">
-            <div class="tribunal-hero-head">
+            <div class="view-header">
               <div>
-                <span class="tribunal-hero-eyebrow">The thesis</span>
-                <h2 class="tribunal-hero-title">Signal Tribunal — 4 channels vote before Qwen</h2>
-                <p class="tribunal-hero-sub">Pre-LLM jury sees the data first. Qwen reconciles split votes instead of guessing from scratch.</p>
+                <p class="view-eyebrow">Command desk</p>
+                <h2 class="view-title">Four signals vote before Qwen trades</h2>
+                <p class="view-sub" id="livePrice"><span class="dot" aria-hidden="true"></span><span>Waiting for first cycle…</span></p>
               </div>
-              <div id="tribunalHeroBadge" class="tribunal-hero-badge">Idle</div>
-            </div>
-            <div class="tribunal-flow">
-              <div class="flow-stage flow-stage-jury">
-                <div class="flow-stage-label">Step 1 · Jury votes</div>
-                <div id="heroChannels" class="hero-channels"></div>
-              </div>
-              <div class="flow-arrow" aria-hidden="true">→</div>
-              <div class="flow-stage flow-stage-consensus">
-                <div class="flow-stage-label">Step 2 · Consensus</div>
-                <div id="heroConsensus" class="hero-consensus">
-                  <div class="hero-consensus-vote vote-neutral">—</div>
-                  <div class="hero-consensus-meta">Run a cycle</div>
-                </div>
-              </div>
-              <div class="flow-arrow" aria-hidden="true">→</div>
-              <div class="flow-stage flow-stage-verdict">
-                <div class="flow-stage-label">Step 3 · Qwen reconciles</div>
-                <div id="heroVerdict" class="hero-verdict action-hold">
-                  <div class="hero-verdict-action">HOLD</div>
-                  <div class="hero-verdict-meta">Awaiting decision</div>
-                </div>
+              <div class="view-header-actions">
+                <button class="btn btn-ghost btn-sm" type="button" data-nav="tribunal">Open tribunal</button>
               </div>
             </div>
-            <div id="heroSources" class="hero-sources"></div>
+
+            <section id="tribunalHero" class="tribunal-hero" aria-label="Signal tribunal flow">
+              <div class="tribunal-hero-head">
+                <div>
+                  <span class="tribunal-hero-eyebrow">Signal tribunal</span>
+                  <h3 class="tribunal-hero-title">Jury → consensus → verdict</h3>
+                </div>
+                <div id="tribunalHeroBadge" class="tribunal-hero-badge">Idle</div>
+              </div>
+              <div class="tribunal-flow">
+                <div class="flow-stage flow-stage-jury">
+                  <div class="flow-stage-label">01 · Jury votes</div>
+                  <div id="heroChannels" class="hero-channels"></div>
+                </div>
+                <div class="flow-arrow" aria-hidden="true"></div>
+                <div class="flow-stage flow-stage-consensus">
+                  <div class="flow-stage-label">02 · Consensus</div>
+                  <div id="heroConsensus" class="hero-consensus">
+                    <div class="hero-consensus-vote vote-neutral">—</div>
+                    <div class="hero-consensus-meta">Run a cycle</div>
+                  </div>
+                </div>
+                <div class="flow-arrow" aria-hidden="true"></div>
+                <div class="flow-stage flow-stage-verdict">
+                  <div class="flow-stage-label">03 · Qwen reconciles</div>
+                  <div id="heroVerdict" class="hero-verdict action-hold">
+                    <div class="hero-verdict-action">HOLD</div>
+                    <div class="hero-verdict-meta">Awaiting decision</div>
+                  </div>
+                </div>
+              </div>
+              <div id="heroSources" class="hero-sources"></div>
+            </section>
+
+            <div class="stats-row">
+              <div class="card" id="cardDecision">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">AI decision</h3>
+                    <div class="card-sub">Final call after risk guards</div>
+                  </div>
+                  <span class="badge badge-ai">AI</span>
+                </div>
+                <div id="decisionBody">
+                  <div class="skeleton skeleton-lg"></div>
+                  <div class="skeleton skeleton-sm"></div>
+                </div>
+              </div>
+
+              <div class="card" id="cardPortfolio">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Paper wallet</h3>
+                    <div class="card-sub">Simulated · $1,000 start</div>
+                  </div>
+                  <span class="badge badge-sim">Sim</span>
+                </div>
+                <div id="portfolioBody">
+                  <div class="skeleton skeleton-lg"></div>
+                  <div class="skeleton skeleton-sm"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" id="cardSignals" hidden>
+              <div id="signalsBody"></div>
+            </div>
+
+            <div class="desk-foot-row">
+              <div class="card card-pipeline">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Cycle pipeline</h3>
+                    <div class="card-sub">What happens each run</div>
+                  </div>
+                </div>
+                <div id="pipeline" class="pipeline-list"></div>
+              </div>
+              <div class="card card-sources">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Data sources</h3>
+                    <div class="card-sub">Live vs simulated</div>
+                  </div>
+                </div>
+                <div id="sources" class="sources-strip"></div>
+              </div>
+            </div>
           </section>
 
-          <div class="stats-row">
-            <div class="card" id="cardDecision">
-              <div class="card-header">
-                <div>
-                  <h3 class="card-title">AI decision</h3>
-                  <div class="card-sub">Final trade call</div>
-                </div>
-                <span class="badge badge-ai">AI</span>
-              </div>
-              <div id="decisionBody">
-                <div class="skeleton skeleton-lg"></div>
-                <div class="skeleton skeleton-sm"></div>
+          <!-- VIEW: Tribunal -->
+          <section class="view" data-view="tribunal" id="view-tribunal" aria-label="Signal tribunal" hidden>
+            <div class="view-header">
+              <div>
+                <p class="view-eyebrow">Signal tribunal</p>
+                <h2 class="view-title">Independent channels vote first</h2>
+                <p class="view-sub">Technical, funding, news, and on-chain each cast a vote. Regime adjusts weights. Conflict cuts size.</p>
               </div>
             </div>
 
-            <div class="card" id="cardPortfolio">
+            <div class="card tribunal-panel-card">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">Paper wallet</h3>
-                  <div class="card-sub">Simulated balance</div>
-                </div>
-                <span class="badge badge-sim">Sim</span>
-              </div>
-              <div id="portfolioBody">
-                <div class="skeleton skeleton-lg"></div>
-                <div class="skeleton skeleton-sm"></div>
-              </div>
-            </div>
-          </div>
-
-          <div id="agentPanel" class="agent-panel ready">
-            <div class="agent-inner">
-              <div class="agent-header">
-                <div class="agent-orb" id="agentOrb">
-                  <img src="/assets/agent-icon.svg" alt="" width="36" height="36" />
-                </div>
-                <div class="agent-title">
-                  <strong>Vector Agent</strong>
-                  <div class="agent-status">
-                    <span class="status-dot"></span>
-                    <span id="agentStatus">Idle · waiting for cycle</span>
-                  </div>
-                </div>
-                <span id="agentModel" class="agent-model">qwen3.6-plus</span>
-              </div>
-              <div class="agent-verdict" id="agentVerdictWrap">
-                <div class="agent-verdict-core">
-                  <div class="agent-orb agent-orb-lg" id="agentOrbDeliberate" aria-hidden="true">
-                    <div class="robot-face">
-                      <span class="robot-eye"></span>
-                      <span class="robot-eye"></span>
-                    </div>
-                    <div class="robot-scan"></div>
-                  </div>
-                  <div>
-                    <div class="agent-verdict-label">Verdict</div>
-                    <div id="agentVerdict" class="agent-verdict-action action-hold">HOLD</div>
-                  </div>
-                </div>
-                <div id="agentVerdictMeta" class="agent-verdict-meta">Run a cycle to get an agent decision</div>
-              </div>
-              <div class="tribunal-jury-wrap">
-                <div class="tribunal-jury-head">
-                  <span class="agent-block-label">Signal tribunal</span>
-                  <span class="tribunal-jury-sub">4 channels vote before Qwen decides</span>
-                </div>
-                <div id="tribunalJury" class="tribunal-jury"></div>
-              </div>
-              <div class="agent-steps" id="agentSteps">
-                <span class="agent-step" data-step="memory">Memory</span>
-                <span class="agent-step" data-step="perceive">Perceive</span>
-                <span class="agent-step" data-step="tribunal">Tribunal</span>
-                <span class="agent-step" data-step="plan">Plan</span>
-                <span class="agent-step" data-step="act">Act</span>
-                <span class="agent-step" data-step="reflect">Reflect</span>
-              </div>
-              <div class="agent-stream">
-                <div id="agentPlan" class="agent-plan agent-card">
-                  <span class="agent-block-label">Plan</span>
-                  <p id="agentPlanText">Run a cycle to see the agent state its intent before trading.</p>
-                </div>
-                <div id="reasoning" class="agent-output agent-card">
-                  <span class="agent-block-label">Reasoning</span>
-                  <p id="reasoningText">Agent reasoning will appear here after each cycle.</p>
-                </div>
-                <div id="agentReflection" class="agent-reflection agent-card">
-                  <span class="agent-block-label">Reflection</span>
-                  <p id="agentReflectionText">After each cycle the agent reviews what happened and sets focus for the next run.</p>
-                  <p id="agentNextFocus" class="agent-next-focus" hidden></p>
-                </div>
-                <div id="agentTranscript" class="agent-transcript agent-card">
-                  <div class="transcript-head">
-                    <span class="agent-block-label">Voice transcript</span>
-                    <button id="speakTranscriptBtn" class="btn btn-ghost btn-transcript" type="button" disabled aria-label="Listen to transcript">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                      Listen
-                    </button>
-                  </div>
-                  <div id="agentTranscriptBody" class="transcript-body">
-                    <p class="transcript-placeholder">Transcript appears after each cycle — tribunal votes, verdict, plan, and reflection.</p>
-                  </div>
-                </div>
-                <div id="agentMemory" class="agent-memory agent-card">
-                  <span class="agent-block-label">Memory · last cycles</span>
-                  <div id="agentMemoryList" class="agent-memory-list"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="split-row charts-row">
-            <div class="card chart-card">
-              <div class="card-header">
-                <div>
-                  <h3 class="card-title">Portfolio equity</h3>
-                  <div class="card-sub">Paper wallet over time</div>
-                </div>
-                <span class="badge badge-sim">Sim</span>
-              </div>
-              <div class="chart-wrap">
-                <canvas id="equityChart" aria-label="Equity chart"></canvas>
-              </div>
-            </div>
-            <div class="card chart-card">
-              <div class="card-header">
-                <div>
-                  <h3 class="card-title">Cycle activity</h3>
-                  <div class="card-sub">Decisions per run</div>
+                  <h3 class="card-title">Juror panel</h3>
+                  <div class="card-sub">Four channels · last cycle</div>
                 </div>
                 <span class="badge badge-live">Live</span>
               </div>
-              <div class="chart-wrap">
-                <canvas id="activityChart" aria-label="Activity chart"></canvas>
+              <div id="tribunal" class="tribunal-detail"></div>
+              <div class="tribunal-jury-wrap">
+                <div class="tribunal-jury-head">
+                  <span class="block-label">Quick votes</span>
+                  <span class="tribunal-jury-sub">Bullish · Bearish · Neutral</span>
+                </div>
+                <div id="tribunalJury" class="tribunal-jury"></div>
               </div>
             </div>
-          </div>
 
-          <div class="card chart-card chart-card-wide">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">Signal scores</h3>
-                <div class="card-sub">Latest tribunal channel weights</div>
+            <div class="tribunal-lower">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Strategy profile</h3>
+                    <div class="card-sub">How channel weights are biased</div>
+                  </div>
+                </div>
+                <div class="profile-picker-row">
+                  <label class="field field-inline">
+                    <span>Active profile</span>
+                    <select id="profileSelect"></select>
+                  </label>
+                  <div id="profileMeta" class="profile-meta-strip">Channel votes and weights</div>
+                </div>
+                <div id="weightBars" class="weight-bar"></div>
               </div>
-              <span class="badge badge-live">Live</span>
-            </div>
-            <div class="chart-wrap chart-wrap-tall">
-              <canvas id="signalsChart" aria-label="Signal scores chart"></canvas>
-            </div>
-          </div>
 
-          <div class="split-row">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h3 class="card-title">Cycle pipeline</h3>
-                  <div class="card-sub">What happens each run</div>
+              <div class="card chart-card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Signal scores</h3>
+                    <div class="card-sub">Channel scores, −1 to +1</div>
+                  </div>
+                  <span class="badge badge-live">Live</span>
+                </div>
+                <div class="chart-wrap chart-wrap-tall">
+                  <canvas id="signalsChart" aria-label="Signal scores chart"></canvas>
                 </div>
               </div>
-              <div id="pipeline" class="pipeline-list"></div>
+            </div>
+          </section>
+
+          <!-- VIEW: Agent -->
+          <section class="view" data-view="agent" id="view-agent" aria-label="Vector agent" hidden>
+            <div class="view-header">
+              <div>
+                <p class="view-eyebrow">Vector agent</p>
+                <h2 class="view-title">Plan · reason · reflect</h2>
+                <p class="view-sub">Qwen reconciles the tribunal, then risk guards bound the call. Full mind-state audit per cycle.</p>
+              </div>
+            </div>
+
+            <div id="agentPanel" class="agent-panel ready">
+              <div class="agent-inner">
+                <div class="agent-header">
+                  <div class="agent-orb" id="agentOrb" aria-hidden="true">
+                    <img src="/assets/agent-icon.svg" alt="" width="30" height="30" />
+                  </div>
+                  <div class="agent-title">
+                    <strong>Vector Agent</strong>
+                    <div class="agent-status">
+                      <span class="status-dot" aria-hidden="true"></span>
+                      <span id="agentStatus">Idle · waiting for cycle</span>
+                    </div>
+                  </div>
+                  <span id="agentModel" class="agent-model">qwen3.6-plus</span>
+                </div>
+
+                <div class="agent-verdict" id="agentVerdictWrap">
+                  <div class="agent-verdict-core">
+                    <div class="agent-orb agent-orb-lg" id="agentOrbDeliberate" aria-hidden="true">
+                      <span class="orb-core"></span>
+                      <span class="orb-ring"></span>
+                    </div>
+                    <div>
+                      <div class="agent-verdict-label">Verdict</div>
+                      <div id="agentVerdict" class="agent-verdict-action action-hold">HOLD</div>
+                    </div>
+                  </div>
+                  <div id="agentVerdictMeta" class="agent-verdict-meta">Run a cycle to get an agent decision</div>
+                </div>
+
+                <div class="agent-steps" id="agentSteps" aria-label="Pipeline steps">
+                  <span class="agent-step" data-step="memory">Memory</span>
+                  <span class="agent-step" data-step="perceive">Perceive</span>
+                  <span class="agent-step" data-step="tribunal">Tribunal</span>
+                  <span class="agent-step" data-step="plan">Plan</span>
+                  <span class="agent-step" data-step="act">Act</span>
+                  <span class="agent-step" data-step="reflect">Reflect</span>
+                </div>
+
+                <div class="agent-stream">
+                  <div id="agentPlan" class="agent-card">
+                    <span class="block-label">Plan</span>
+                    <p id="agentPlanText">Run a cycle to see the agent state its intent before trading.</p>
+                  </div>
+                  <div id="reasoning" class="agent-card">
+                    <span class="block-label">Reasoning</span>
+                    <p id="reasoningText">Agent reasoning will appear here after each cycle.</p>
+                  </div>
+                  <div id="agentReflection" class="agent-card">
+                    <span class="block-label">Reflection</span>
+                    <p id="agentReflectionText">After each cycle the agent reviews what happened and sets focus for the next run.</p>
+                    <p id="agentNextFocus" class="agent-next-focus" hidden></p>
+                  </div>
+                  <div id="agentTranscript" class="agent-card agent-transcript">
+                    <div class="transcript-head">
+                      <span class="block-label">Voice transcript</span>
+                      <button id="speakTranscriptBtn" class="btn btn-ghost btn-sm btn-transcript" type="button" disabled>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                        Listen
+                      </button>
+                    </div>
+                    <div id="agentTranscriptBody" class="transcript-body">
+                      <p class="transcript-placeholder">Transcript appears after each cycle — tribunal votes, verdict, plan, and reflection.</p>
+                    </div>
+                  </div>
+                  <div id="agentMemory" class="agent-card">
+                    <span class="block-label">Memory · last 5 cycles</span>
+                    <div id="agentMemoryList" class="agent-memory-list"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: Portfolio -->
+          <section class="view" data-view="portfolio" id="view-portfolio" aria-label="Paper portfolio" hidden>
+            <div class="view-header">
+              <div>
+                <p class="view-eyebrow">Paper portfolio</p>
+                <h2 class="view-title">Simulated equity &amp; risk</h2>
+                <p class="view-sub">Real Bitget prices, paper fills only. Starting equity $1,000.</p>
+              </div>
+              <div class="view-header-actions">
+                <span class="badge badge-sim">Simulated · not real funds</span>
+              </div>
+            </div>
+
+            <div class="charts-row">
+              <div class="card chart-card chart-card-primary">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Portfolio equity</h3>
+                    <div class="card-sub">Paper wallet over time</div>
+                  </div>
+                  <span class="badge badge-sim">Sim</span>
+                </div>
+                <div class="chart-wrap chart-wrap-tall">
+                  <canvas id="equityChart" aria-label="Equity chart"></canvas>
+                </div>
+              </div>
+              <div class="card chart-card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Cycle activity</h3>
+                    <div class="card-sub">Confidence per run, colored by action</div>
+                  </div>
+                  <span class="badge badge-live">Live</span>
+                </div>
+                <div class="chart-wrap chart-wrap-tall">
+                  <canvas id="activityChart" aria-label="Activity chart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div id="performanceCard" class="card performance-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Performance</h3>
+                  <div class="card-sub">Action mix, drawdown, and conflict rate across all cycles</div>
+                </div>
+                <span id="perfCycleCount" class="badge badge-neutral">0 cycles</span>
+              </div>
+              <div id="performanceBody" class="performance-grid">
+                <p class="stat-meta">Loading performance data…</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: Journal -->
+          <section class="view" data-view="journal" id="view-journal" aria-label="Cycle journal" hidden>
+            <div class="view-header">
+              <div>
+                <p class="view-eyebrow">Audit trail</p>
+                <h2 class="view-title">Cycle journal</h2>
+                <p class="view-sub">Every run logged — pair, action, confidence, price, size, execution, equity after.</p>
+              </div>
+              <div class="view-header-actions">
+                <button id="journalRefreshBtn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+                <a id="journalExportLink" class="btn btn-ghost btn-sm" href="/api/export" target="_blank" rel="noopener">Export JSON</a>
+              </div>
             </div>
 
             <div class="card" id="journalCard">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">Cycle log</h3>
-                  <div class="card-sub">Live audit trail · fetched from /api/journal</div>
+                  <h3 class="card-title">Recent cycles</h3>
+                  <div class="card-sub">Expand a row for tribunal votes, plan, and reflection</div>
                 </div>
-                <span id="journalCount" class="badge badge-live">0 runs</span>
-              </div>
-              <div class="journal-toolbar">
-                <button id="journalRefreshBtn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
-                <a id="journalExportLink" class="btn btn-ghost btn-sm" href="/api/journal?limit=100" target="_blank" rel="noopener">Export JSON</a>
+                <span id="journalCount" class="badge badge-neutral">0 runs</span>
               </div>
               <div id="journal" class="journal-list"></div>
             </div>
-          </div>
+          </section>
 
-          <div id="profileMeta" class="profile-meta-strip">Channel votes and weights</div>
-          <div id="weightBars" class="weight-bar"></div>
-
-          <div id="performanceCard" class="card performance-card">
-            <div class="card-header">
+          <!-- VIEW: Autopilot -->
+          <section class="view" data-view="autopilot" id="view-autopilot" aria-label="Autopilot" hidden>
+            <div class="view-header">
               <div>
-                <h3 class="card-title">Performance</h3>
-                <div class="card-sub">Action mix, drawdown, and conflict rate across all cycles</div>
+                <p class="view-eyebrow">Operations</p>
+                <h2 class="view-title">Autopilot</h2>
+                <p class="view-sub">Run the agent on a loop. Settings lock while running.</p>
               </div>
-              <span id="perfCycleCount" class="badge badge-live">0 cycles</span>
             </div>
-            <div id="performanceBody" class="performance-grid">
-              <p class="stat-meta">Loading performance data…</p>
+
+            <div id="autopilotSection" class="card autopilot-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Loop control</h3>
+                  <div class="card-sub">Interval comes from agent settings</div>
+                </div>
+                <span id="autopilotBadge" class="badge badge-off">Stopped</span>
+              </div>
+              <div class="autopilot-stats">
+                <div class="autopilot-stat">
+                  <span class="label">Status</span>
+                  <strong id="autopilotPhase">Idle</strong>
+                </div>
+                <div class="autopilot-stat">
+                  <span class="label">Cycles completed</span>
+                  <strong id="autopilotCycles">0</strong>
+                </div>
+                <div class="autopilot-stat">
+                  <span class="label">Next run</span>
+                  <strong id="autopilotNext">—</strong>
+                </div>
+                <div class="autopilot-stat">
+                  <span class="label">Last run</span>
+                  <strong id="autopilotLast">—</strong>
+                </div>
+              </div>
+              <div class="autopilot-actions">
+                <button id="autopilotStartBtn" class="btn btn-primary" type="button">Start autopilot</button>
+                <button id="autopilotStopBtn" class="btn btn-danger-ghost" type="button" disabled>Stop</button>
+                <span class="autopilot-lock-note">Settings are locked while the loop runs.</span>
+              </div>
+              <div class="live-log-wrap">
+                <div class="live-log-head">
+                  <span class="block-label">Live activity</span>
+                </div>
+                <div id="autopilotLog" class="live-log">
+                  <p class="stat-meta">Start autopilot to see cycles logged here in real time.</p>
+                </div>
+              </div>
             </div>
-          </div>
+          </section>
 
-          <div class="section-divider">
-            <span>Operations</span>
-          </div>
-
-          <div id="autopilotSection" class="card autopilot-card">
-            <div class="card-header">
+          <!-- VIEW: Settings -->
+          <section class="view" data-view="settings" id="view-settings" aria-label="Settings" hidden>
+            <div class="view-header">
               <div>
-                <h3 class="card-title">Autopilot</h3>
-                <div class="card-sub">Run the agent on a loop and watch live</div>
-              </div>
-              <span id="autopilotBadge" class="badge badge-off">Stopped</span>
-            </div>
-            <div class="autopilot-stats">
-              <div class="autopilot-stat">
-                <span class="label">Status</span>
-                <strong id="autopilotPhase">Idle</strong>
-              </div>
-              <div class="autopilot-stat">
-                <span class="label">Cycles</span>
-                <strong id="autopilotCycles">0</strong>
-              </div>
-              <div class="autopilot-stat">
-                <span class="label">Next run</span>
-                <strong id="autopilotNext">—</strong>
-              </div>
-              <div class="autopilot-stat">
-                <span class="label">Last run</span>
-                <strong id="autopilotLast">—</strong>
+                <p class="view-eyebrow">System</p>
+                <h2 class="view-title">Agent settings</h2>
+                <p class="view-sub">Saved on the server. Stop autopilot before editing.</p>
               </div>
             </div>
-            <div class="autopilot-actions">
-              <button id="autopilotStartBtn" class="btn btn-primary" type="button">Start autopilot</button>
-              <button id="autopilotStopBtn" class="btn btn-ghost" type="button" disabled>Stop</button>
-            </div>
-            <div class="live-log-wrap">
-              <div class="live-log-head">Live activity log</div>
-              <div id="autopilotLog" class="live-log">
-                <p class="stat-meta">Start autopilot to see cycles logged here in real time.</p>
-              </div>
-            </div>
-          </div>
 
-          <div id="settingsSection" class="card settings-card">
-            <div class="card-header">
+            <div id="settingsSection" class="card settings-card">
+              <form id="settingsForm" class="settings-form">
+                <div class="settings-grid">
+                  <label class="field" for="settingSymbol">
+                    <span>Trading pair</span>
+                    <select id="settingSymbol">
+                      <option value="BTCUSDT">BTC / USDT</option>
+                      <option value="ETHUSDT">ETH / USDT</option>
+                      <option value="SOLUSDT">SOL / USDT</option>
+                      <option value="BNBUSDT">BNB / USDT</option>
+                      <option value="XRPUSDT">XRP / USDT</option>
+                      <option value="DOGEUSDT">DOGE / USDT</option>
+                      <option value="AVAXUSDT">AVAX / USDT</option>
+                      <option value="LINKUSDT">LINK / USDT</option>
+                    </select>
+                  </label>
+                  <label class="field" for="settingProfile">
+                    <span>Strategy profile</span>
+                    <select id="settingProfile">
+                      <option value="balanced">Balanced — equal weights</option>
+                      <option value="momentum">Momentum — technicals heavy</option>
+                      <option value="contrarian">Contrarian — funding + news</option>
+                      <option value="sol-alpha">SOL Alpha — on-chain heavy</option>
+                    </select>
+                  </label>
+                  <label class="field" for="settingInterval">
+                    <span>Cycle interval <em>minutes</em></span>
+                    <input id="settingInterval" type="number" inputmode="numeric" min="1" max="60" value="5" />
+                  </label>
+                  <label class="field" for="settingNotional">
+                    <span>Max notional <em>USDT</em></span>
+                    <input id="settingNotional" type="number" inputmode="numeric" min="1" max="10000" value="100" />
+                  </label>
+                  <label class="field" for="settingLeverage">
+                    <span>Max leverage <em>×</em></span>
+                    <input id="settingLeverage" type="number" inputmode="numeric" min="1" max="125" value="5" />
+                  </label>
+                </div>
+                <label class="toggle-field" for="settingDryRun">
+                  <span class="toggle-copy">
+                    <strong>Dry run</strong>
+                    <span>Paper wallet only — orders are simulated, never sent.</span>
+                  </span>
+                  <input id="settingDryRun" type="checkbox" checked role="switch" />
+                  <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                </label>
+                <div class="settings-foot">
+                  <p id="settingsHint" class="settings-hint">API keys for live trading stay in server .env only.</p>
+                  <button id="saveSettingsBtn" class="btn btn-primary" type="submit">Save settings</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- VIEW: System / Help -->
+          <section class="view" data-view="help" id="view-help" aria-label="System" hidden>
+            <div class="view-header">
               <div>
-                <h3 class="card-title">Agent settings</h3>
-                <div class="card-sub">Saved in the app. Stop autopilot before editing.</div>
+                <p class="view-eyebrow">System</p>
+                <h2 class="view-title">How Vector works</h2>
+                <p class="view-sub">Built for Bitget AI Hackathon S1 · Trading Agent track.</p>
               </div>
             </div>
-            <form id="settingsForm" class="settings-form">
-              <label class="field">
-                <span>Trading pair</span>
-                <select id="settingSymbol">
-                  <option value="BTCUSDT">BTC / USDT</option>
-                  <option value="ETHUSDT">ETH / USDT</option>
-                  <option value="SOLUSDT">SOL / USDT</option>
-                  <option value="BNBUSDT">BNB / USDT</option>
-                  <option value="XRPUSDT">XRP / USDT</option>
-                  <option value="DOGEUSDT">DOGE / USDT</option>
-                  <option value="AVAXUSDT">AVAX / USDT</option>
-                  <option value="LINKUSDT">LINK / USDT</option>
-                </select>
-              </label>
-              <label class="field">
-                <span>Strategy profile</span>
-                <select id="settingProfile">
-                  <option value="balanced">Balanced (equal weights)</option>
-                  <option value="momentum">Momentum (heavy on technicals)</option>
-                  <option value="contrarian">Contrarian (funding + news)</option>
-                  <option value="sol-alpha">SOL Alpha (on-chain heavy)</option>
-                </select>
-              </label>
-              <label class="field">
-                <span>Cycle interval (minutes)</span>
-                <input id="settingInterval" type="number" min="1" max="60" value="5" />
-              </label>
-              <label class="field">
-                <span>Max notional (USDT)</span>
-                <input id="settingNotional" type="number" min="1" max="10000" value="100" />
-              </label>
-              <label class="field">
-                <span>Max leverage</span>
-                <input id="settingLeverage" type="number" min="1" max="125" value="5" />
-              </label>
-              <label class="field toggle-field">
-                <span>Dry run (paper only, no real orders)</span>
-                <input id="settingDryRun" type="checkbox" checked />
-              </label>
-              <p id="settingsHint" class="settings-hint">API keys for live trading stay in server .env only.</p>
-              <button id="saveSettingsBtn" class="btn btn-primary" type="submit">Save settings</button>
-            </form>
-          </div>
 
+            <div class="help-grid">
+              <div class="card">
+                <div class="card-header"><h3 class="card-title">Thesis</h3></div>
+                <ul class="help-list">
+                  <li>Four independent channels vote before the LLM decides.</li>
+                  <li>Qwen reconciles conflicts — it never invents a signal from scratch.</li>
+                  <li>Risk guards cap size and leverage, and force holds on weak alignment.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <div class="card-header"><h3 class="card-title">Live vs simulated</h3></div>
+                <ul class="help-list">
+                  <li><strong>Live:</strong> Bitget prices &amp; funding, Exa news, DexScreener, Qwen.</li>
+                  <li><strong>Simulated:</strong> paper wallet, dry-run order placement.</li>
+                  <li>Default is dry run. No real capital touches the demo.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <div class="card-header"><h3 class="card-title">What to expect</h3></div>
+                <ul class="help-list">
+                  <li>Cold start on free hosting can take ~20–30s.</li>
+                  <li>Each cycle runs ~30–50s while Qwen reasons.</li>
+                  <li>History is seeded after restarts so the desk never looks empty.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <div class="card-header"><h3 class="card-title">Pipeline</h3></div>
+                <ol class="help-list help-list-ordered">
+                  <li>Memory — last 5 cycles</li>
+                  <li>Perceive — market, news, on-chain</li>
+                  <li>Tribunal — 4 channels vote</li>
+                  <li>Plan + decide — Qwen reconciles</li>
+                  <li>Risk guards — caps, stop-loss</li>
+                  <li>Execute — dry-run paper fill</li>
+                  <li>Reflect + journal — audit trail</li>
+                </ol>
+              </div>
+            </div>
+          </section>
         </div>
       </main>
     </div>
+
+    <nav class="mobile-tabbar" aria-label="Mobile navigation">
+      <button type="button" data-nav="desk" class="tab-item active">Desk</button>
+      <button type="button" data-nav="tribunal" class="tab-item">Tribunal</button>
+      <button type="button" data-nav="agent" class="tab-item">Agent</button>
+      <button type="button" data-nav="portfolio" class="tab-item">Portfolio</button>
+      <button type="button" data-nav="journal" class="tab-item">Journal</button>
+    </nav>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script src="/app.js" type="module"></script>

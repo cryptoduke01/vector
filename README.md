@@ -62,7 +62,9 @@ pnpm export:log        # export paper trading log to submissions/
 pnpm api               # boot the demo dashboard on http://localhost:4100
 ```
 
-Open [http://localhost:4100](http://localhost:4100) or the [live demo](https://vector-demo-qzdb.onrender.com) and click **Run cycle**. The first cold start on Render takes about 30 seconds, then Qwen reasoning takes another 30 to 50 seconds.
+Open [http://localhost:4100](http://localhost:4100) or the [live demo](https://vector-demo-qzdb.onrender.com) and click **Run cycle**.
+
+The app is a multi-view desk (Command desk · Tribunal · Agent · Portfolio · Journal · Autopilot · Settings). The first cold start on Render takes about 30 seconds, then Qwen reasoning takes another 30 to 50 seconds. Empty hosts hydrate from committed paper history under `seed/` so judges never land on a blank desk.
 
 ## API
 
